@@ -1,0 +1,15 @@
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor / IDE
+.vs/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Build output (if skills are copied into .NET projects)
+bin/
+obj/
