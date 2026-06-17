@@ -53,6 +53,25 @@ Transforms an AI assistant into a **Senior HR Policy Specialist** capable of dra
 - `assets/hr-policy-document-template.md` — Full employee handbook / policy document template
 - `scripts/score-policy-compliance.csx` — Executable C# script that calculates weighted compliance scores and generates remediation recommendations
 
+### 3. Transition Plan Assistant (`transition-plan-assistant/`)
+
+Transforms an AI assistant into a **Government Agency Transition Planning Specialist** that guides agencies through producing a standardized Transition Packet aligned to a Governor's Transition Memo — generating a zero-data outline, cataloging required artifacts, drafting section content, packaging the final plan, and **grading** the produced documents against a quality rubric.
+
+**What the agent gains:**
+- A staged workflow (Zero-Data Outline → Artifact Discovery → Content Development → Formatting & Packaging → Validation & QA/Scoring)
+- The 13 required packet sections (A–M) derived from the Governor's Memo as the source of truth
+- A reusable five-stage prompt library for agency Transition Leads
+- Standardized output format with source citations, `[needs validation]` flags, sensitivity labeling, and a Validation Gaps appendix
+- Guardrails (e.g., never use internal data during the outline stage, never invent statutory citations or budget figures)
+
+**Bundled resources:**
+- `references/transition-memo-outline.md` — Canonical A–M section outline with per-section intent and artifact upload prompts
+- `references/artifact-catalog.md` — Per-section artifact checklist with likely owners and file-naming conventions
+- `references/transition-quality-rubric.md` — 13-section weighted grading rubric with QA gates and score interpretation
+- `assets/transition-packet-template.md` — Full Transition Packet output template with scoring and validation appendices
+- `assets/transition-prompt-library.md` — Copy-paste prompts for all five workflow stages
+- `scripts/score-transition-plan.csx` — Executable C# script that calculates weighted section scores and generates remediation recommendations
+
 ## Directory Structure
 
 ```
@@ -72,15 +91,27 @@ AgentSkills/
 │   └── assets/
 │       └── solution-architecture-template.md           ← Solution architecture document template
 │
-└── hr-policy-assistant/
+├── hr-policy-assistant/
+│   ├── SKILL.md                                       ← Core skill definition (YAML frontmatter + instructions)
+│   ├── scripts/
+│   │   └── score-policy-compliance.csx                ← Policy compliance scoring script
+│   ├── references/
+│   │   ├── compliance-checklist.md                    ← HR compliance checklist (60+ items)
+│   │   └── policy-template.md                         ← Standardized policy template
+│   └── assets/
+│       └── hr-policy-document-template.md             ← Employee handbook template
+│
+└── transition-plan-assistant/
     ├── SKILL.md                                       ← Core skill definition (YAML frontmatter + instructions)
     ├── scripts/
-    │   └── score-policy-compliance.csx                ← Policy compliance scoring script
+    │   └── score-transition-plan.csx                  ← Transition packet scoring script
     ├── references/
-    │   ├── compliance-checklist.md                    ← HR compliance checklist (60+ items)
-    │   └── policy-template.md                         ← Standardized policy template
+    │   ├── transition-memo-outline.md                 ← Canonical A–M section outline (source of truth)
+    │   ├── artifact-catalog.md                        ← Per-section artifact checklist + owners
+    │   └── transition-quality-rubric.md               ← 13-section weighted grading rubric
     └── assets/
-        └── hr-policy-document-template.md             ← Employee handbook template
+        ├── transition-packet-template.md              ← Full Transition Packet output template
+        └── transition-prompt-library.md               ← Five-stage prompt library
 ```
 
 ## How Agent Skills Work
@@ -171,9 +202,17 @@ dotnet script hr-policy-assistant/scripts/score-policy-compliance.csx -- \
   --time-attendance 3 --health-safety 4 --data-privacy 3 \
   --separation 4 --performance 3 --leave-management 5 \
   --diversity-inclusion 4
+
+# Grade a Transition Packet
+dotnet script transition-plan-assistant/scripts/score-transition-plan.csx -- \
+  --department-overview 4 --full-overview 3 --achievements 4 \
+  --active-projects 3 --legislative 4 --priority-legislative 3 \
+  --legislative-history 3 --early-action 4 --policy-workflows 3 \
+  --core-operations 4 --budget 4 --communications 3 --attachments 3
 ```
 
-Both scripts output structured JSON with weighted scores, an overall rating, and actionable recommendations.
+All scripts output structured JSON with weighted scores, an overall rating, and actionable recommendations.
+
 
 ## Creating Your Own Skill
 
