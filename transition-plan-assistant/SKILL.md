@@ -66,7 +66,10 @@ process is staged:
 5. **Grade the Documents** — Evaluate the produced packet against
    `references/transition-quality-rubric.md` and run
    `scripts/score-transition-plan.csx` to generate a weighted score, rating, and
-   remediation recommendations.
+   remediation recommendations. **In Copilot Studio (where the `.csx` script
+   cannot execute), use `references/copilot-studio-scoring-topic.md`** — a topic
+   instruction set that reproduces the script's weighting, averaging, rating, and
+   the Governor's Memo 10-page minimum gate without running code.
 
 ## Decision Framework
 
