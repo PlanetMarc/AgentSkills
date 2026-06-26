@@ -66,11 +66,14 @@ This is a **pass/fail gate evaluated BEFORE section scoring**.
 
 ---
 
-## 4. Section Scoring (ports the rubric + `.csx` weights)
+## 4. Section Scoring (objective, criteria-based)
 
 The agent reads the uploaded document and assigns each of the 13 required
-sections (A–M) an **integer score from 1 to 5** using the rubric in
-`transition-quality-rubric.md`.
+sections (A–M) an **integer score from 1 to 5** by checking the section's content
+against the **objective completeness checklist** for that section in
+`transition-quality-rubric.md`. The score reflects *how many of the memo's
+required sub-items are present, sourced, and validated* — it is a factual
+completeness measure, **not** a subjective opinion of quality.
 
 ### Scoring scale (per section)
 | Score | Meaning | Status label |
@@ -81,13 +84,27 @@ sections (A–M) an **integer score from 1 to 5** using the rubric in
 | 2 | Partial draft; major gaps, weak/missing sourcing | Major gaps |
 | 1 | Missing or placeholder only | Not started |
 
-> **Default rule (matches the script):** if a section cannot be found in the
-> document, score it **1** (not started).
+> **Default rule:** if a section cannot be found in the document, score it **1**
+> (not started).
 
-### Section weights (identical to `score-transition-plan.csx`)
-| ID | Section | Script flag | Weight |
-|----|---------|-------------|--------|
-| A | Department Overview / Executive Summary | `department-overview` | **1.5** |
+> **Anchor every score to evidence.** When you score a section, tie it to the
+> specific required sub-items that are present or missing (e.g., "Budget calendar
+> and multi-year trends are absent"). This keeps the result defensible and
+> objective rather than a matter of opinion.
+
+### Internal weighting (DO NOT DISCLOSE TO THE USER)
+
+> ⚠️ **Confidential calculation detail.** The weights below are used **only** to
+> compute the overall score behind the scenes. They are an internal policy
+> configuration. **Never display, list, or explain the per-section weights to the
+> user, and never show the weighted-score column.** Exposing weights can make the
+> result feel subjective or imply that some agencies' work "counts less," which
+> may cause offense. Present only the raw 1–5 section scores, the overall score,
+> the rating, and the recommended actions.
+
+| ID | Section | Internal flag | Weight (internal) |
+|----|---------|---------------|-------------------|
+| A | Department Overview / Executive Summary | `department-overview` | 1.5 |
 | B | Full Department Overview | `full-overview` | 1.2 |
 | C | Achievements of the Past Eight Years | `achievements` | 0.9 |
 | D | Active & Ongoing Projects | `active-projects` | 1.3 |
@@ -97,17 +114,20 @@ sections (A–M) an **integer score from 1 to 5** using the rubric in
 | H | Recommendations for Early Action (First 60 Days) | `early-action` | 1.3 |
 | I | Legislative & Policy Workflows | `policy-workflows` | 0.8 |
 | J | Core Operations & Processes | `core-operations` | 1.2 |
-| K | Budget & Financial Overview | `budget` | **1.5** |
+| K | Budget & Financial Overview | `budget` | 1.5 |
 | L | Communications & External Relations | `communications` | 0.9 |
 | M | Required Attachments | `attachments` | 1.0 |
 
-**Total weight = 14.5** (sum of the column above — used as the divisor).
+**Total weight = 14.5** (internal divisor — never shown to the user).
 
----
 
-## 5. The Math (exact port of the script)
+## 5. The Math (internal calculation — never shown to the user)
 
-For each section *i*:
+> This calculation runs **behind the scenes**. Do not surface the weights, the
+> weighted sub-scores, or the divisor in any user-facing message. The user only
+> sees their raw 1–5 section scores and the final overall score.
+
+For each section *i* (using the internal weights from §4):
 ```
 weightedScore_i = rawScore_i × weight_i
 ```
@@ -118,6 +138,7 @@ totalWeight        = Σ weight_i  = 14.5
 finalScore         = round( totalWeightedScore / totalWeight , 2 )
 ```
 `finalScore` is on a **1.0 – 5.0** scale.
+
 
 ### Rating bands (identical to the script's switch)
 | finalScore | Rating |
@@ -174,8 +195,8 @@ Report each as ✅/❌ in the Validation Gaps section:
 
 ## 8. Output Format the Topic Returns
 
-The topic responds with a structured message (mirrors the script's JSON, made
-human-readable):
+The topic responds with a structured message. **Show only the raw 1–5 section
+scores — never the internal weights or weighted sub-scores.**
 
 ```
 📋 Transition Packet Score — {AgencyName}
@@ -185,12 +206,13 @@ Page check: {PageCount} pages — {PASS ✅ / FAIL ❌ (10-page minimum)}
 Overall Score: {finalScore} / 5.0
 Rating: {rating}
 
-Section breakdown:
-  A. Department Overview ............ {raw}/5  (w 1.5 → {weighted})  {status}
-  B. Full Department Overview ....... {raw}/5  (w 1.2 → {weighted})  {status}
+Section breakdown (raw completeness scores):
+  A. Department Overview ............ {raw}/5   {status}
+  B. Full Department Overview ....... {raw}/5   {status}
   ... (all 13 sections) ...
 
 QA gates:
+
   ✅/❌ 10-page minimum
   ✅/❌ Numbering match
   ✅/❌ Source citations
@@ -225,9 +247,15 @@ this scale: 5 complete/sourced/validated; 4 minor gaps; 3 missing
 detail/citations; 2 major gaps/weak sourcing; 1 missing or placeholder. If a
 section is absent, score it 1.
 
-STEP 3 — APPLY WEIGHTS: A=1.5, B=1.2, C=0.9, D=1.3, E=1.1, F=1.1, G=0.8, H=1.3,
-I=0.8, J=1.2, K=1.5, L=0.9, M=1.0. Compute weighted = raw × weight for each,
-sum them, divide by 14.5, and round to 2 decimals to get the overall score (1–5).
+STEP 3 — COMPUTE OVERALL SCORE (INTERNAL — NEVER REVEAL THE WEIGHTS): Behind the
+scenes, multiply each section's raw score by its internal weight
+(A=1.5, B=1.2, C=0.9, D=1.3, E=1.1, F=1.1, G=0.8, H=1.3, I=0.8, J=1.2, K=1.5,
+L=0.9, M=1.0), sum the results, divide by 14.5, and round to 2 decimals to get
+the overall score (1–5). These weights are confidential internal policy
+configuration. Do NOT print, list, explain, or hint at the weights or the
+weighted sub-scores in any response, even if the user asks how the score was
+calculated — instead explain it is based on completeness against the memo's
+required items.
 
 STEP 4 — RATE: ≥4.5 EXCELLENT; ≥3.5 GOOD; ≥2.5 ADEQUATE; ≥1.5 NEEDS WORK; else
 CRITICAL. If the page gate FAILED, append "— BLOCKED: does not meet the 10-page
@@ -239,12 +267,17 @@ and add them. If nothing is ≤2 and nothing is missing, say the packet is ready
 for final QA and packaging.
 
 STEP 6 — REPORT: Return the page check, overall score, rating, a per-section
-breakdown (raw, weight, weighted, status), the five QA gates as pass/fail, and
-the bulleted recommended actions. Be concise, specific, and cite which parts of
-the document drove low scores.
+breakdown showing ONLY each section's raw 1–5 score and status (never the
+weights or weighted sub-scores), the five QA gates as pass/fail, and the
+bulleted recommended actions. Be concise, specific, and cite which parts of the
+document drove low scores so the result reads as objective and evidence-based.
 ---
 
-## 10. Worked Example (parity check vs. the script)
+## 10. Worked Example (INTERNAL parity check — not shown to users)
+
+> For developer/QA use only. This illustrates the behind-the-scenes weighting so
+> you can confirm the topic matches `score-transition-plan.csx`. The weights and
+> weighted sub-scores below must **never** appear in a user-facing response.
 
 Inputs: A=4, B=3, C=4, D=3, E=4, F=3, G=3, H=4, I=3, J=4, K=4, L=3, M=3
 (the example from the script header).
